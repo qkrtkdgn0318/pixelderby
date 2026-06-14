@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🏇 Pixel Derby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* ── Google AdSense 광고 여백 ── */
+  .ad-banner {
+    width: 100%;
+    min-height: 60px;
+    background: #1a1a2e;
+    border-top: 2px solid #f7c948;
+    border-bottom: 2px solid #f7c948;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #555;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+  .ad-banner-top { border-top: none; border-bottom: 2px solid #f7c948; }
+  .ad-banner-bottom { border-top: 2px solid #f7c948; border-bottom: none; }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d1a;
+    --panel: #1a1a2e;
+    --border: #f7c948;
+    --text: #f0e6d3;
+    --accent: #ff6b35;
+    --green: #4ecb71;
+    --pixel: 'Press Start 2P', monospace;
+    --ui: 'Courier New', monospace;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--ui);
+    overflow: hidden;
+  }
+
+  #root {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ══════════════════════════════════════
+     LANGUAGE SELECT SCREEN
+  ══════════════════════════════════════ */
+  #lang-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 28px;
+    padding: 24px;
+  }
+
+  .pixel-title {
+    font-family: var(--pixel);
+    font-size: clamp(14px, 4vw, 28px);
+    color: var(--border);
+    text-align: center;
+    text-shadow: 4px 4px 0 #7a5f00;
+    line-height: 1.8;
+    animation: blink-cursor 1s step-end infinite;
+  }
+
+  @keyframes blink-cursor {
+    0%,100%{opacity:1} 50%{opacity:0.6}
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .lang-btn {
+    font-family: var(--pixel);
+    font-size: clamp(10px, 2.5vw, 14px);
+    padding: 18px 12px;
+    background: var(--panel);
+    border: 3px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    image-rendering: pixelated;
+    transition: background 0.1s, transform 0.1s;
+    letter-spacing: 1px;
+  }
+  .lang-btn:hover {
+    background: var(--border);
+    color: var(--bg);
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 #7a5f00;
+  }
+  .lang-btn:active { transform: translate(0,0); box-shadow: none; }
+
+  /* ══════════════════════════════════════
+     SETUP SCREEN
+  ══════════════════════════════════════ */
+  #setup-screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .screen-header {
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .screen-title {
+    font-family: var(--pixel);
+    font-size: clamp(8px, 2vw, 13px);
+    color: var(--border);
+  }
+
+  .btn-sm {
+    font-family: var(--pixel);
+    font-size: 8px;
+    padding: 6px 10px;
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .btn-sm:hover { background: var(--border); color: var(--bg); }
+
+  .horse-list-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--panel);
+  }
+
+  .horse-list-container::-webkit-scrollbar { width: 6px; }
+  .horse-list-container::-webkit-scrollbar-track { background: var(--panel); }
+  .horse-list-container::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .horse-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: var(--panel);
+    border: 2px solid #333;
+    border-radius: 0;
+    transition: border-color 0.2s;
+  }
+  .horse-row:hover { border-color: var(--border); }
+
+  .horse-number {
+    font-family: var(--pixel);
+    font-size: 10px;
+    width: 22px;
+    text-align: center;
+    color: var(--border);
+    flex-shrink: 0;
+  }
+
+  .horse-dot-preview {
+    width: 42px;
+    height: 30px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+
+  .horse-name-input {
+    flex: 1;
+    background: #0d0d1a;
+    border: 2px solid #444;
+    color: var(--text);
+    font-family: var(--ui);
+    font-size: 14px;
+    padding: 6px 8px;
+    outline: none;
+    min-width: 0;
+  }
+  .horse-name-input:focus { border-color: var(--border); }
+
+  .btn-del {
+    font-family: var(--pixel);
+    font-size: 9px;
+    padding: 6px 8px;
+    background: #3a1020;
+    border: 2px solid #c0392b;
+    color: #e74c3c;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { background: #c0392b; color: #fff; }
+
+  .setup-footer {
+    padding: 12px 16px;
+    background: var(--panel);
+    border-top: 3px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .btn-add {
+    font-family: var(--pixel);
+    font-size: 9px;
+    padding: 10px 14px;
+    background: #1a3a1a;
+    border: 2px solid var(--green);
+    color: var(--green);
+    cursor: pointer;
+  }
+  .btn-add:hover { background: var(--green); color: var(--bg); }
+  .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Carrot Start Button */
+  .carrot-btn-wrap {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .carrot-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.1s;
+  }
+  .carrot-btn:hover { transform: scale(1.12); }
+  .carrot-btn:active { transform: scale(0.96); }
+  .carrot-label {
+    font-family: var(--pixel);
+    font-size: 8px;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  /* ══════════════════════════════════════
+     RACE SCREEN
+  ══════════════════════════════════════ */
+  #race-screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .race-header {
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .race-title {
+    font-family: var(--pixel);
+    font-size: clamp(7px, 1.8vw, 11px);
+    color: var(--border);
+  }
+
+  #canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #0a1a0a;
+  }
+
+  #raceCanvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Event ticker — 레이스 헤더 바로 아래 고정 */
+  #event-ticker {
+    flex-shrink: 0;
+    height: 28px;
+    background: #0d0d1a;
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+    padding: 0 12px;
+  }
+
+  .ticker-msg {
+    font-family: var(--pixel);
+    font-size: clamp(6px, 1.4vw, 9px);
+    color: var(--accent);
+    white-space: nowrap;
+    animation: ticker-slide 0.25s ease;
+  }
+
+  .ticker-sep {
+    color: #444;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  @keyframes ticker-slide {
+    from { transform: translateY(-8px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  /* Countdown overlay */
+  #countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.65);
+    z-index: 20;
+  }
+  #countdown-overlay.active { display: flex; }
+
+  .countdown-num {
+    font-family: var(--pixel);
+    font-size: clamp(48px, 14vw, 96px);
+    color: var(--border);
+    text-shadow: 6px 6px 0 #7a5f00;
+    animation: pop 0.4s ease;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(2); opacity: 0; }
+    60%  { transform: scale(0.9); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* Result overlay */
+  #result-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.82);
+    z-index: 30;
+  }
+  #result-overlay.active { display: flex; }
+
+  .result-box {
+    background: var(--panel);
+    border: 4px solid var(--border);
+    padding: 24px 28px;
+    min-width: 260px;
+    max-width: 90vw;
+    box-shadow: 8px 8px 0 #7a5f00;
+    text-align: center;
+  }
+
+  .result-title {
+    font-family: var(--pixel);
+    font-size: clamp(12px, 3vw, 18px);
+    color: var(--border);
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0 #7a5f00;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #0d0d1a;
+    border: 2px solid #333;
+  }
+  .result-rank {
+    font-family: var(--pixel);
+    font-size: 14px;
+    width: 36px;
+    text-align: center;
+  }
+  .rank-1 { color: #ffd700; }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+  .result-name {
+    font-family: var(--ui);
+    font-size: 15px;
+    flex: 1;
+    text-align: left;
+  }
+  .result-medal { font-size: 18px; }
+
+  .result-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-result {
+    font-family: var(--pixel);
+    font-size: 9px;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    background: transparent;
+    color: var(--border);
+    cursor: pointer;
+  }
+  .btn-result:hover { background: var(--border); color: var(--bg); }
+
+  /* Race controls */
+  .race-controls {
+    padding: 8px 14px;
+    background: var(--panel);
+    border-top: 3px solid var(--border);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .horse-row { padding: 6px; gap: 6px; }
+    .horse-name-input { font-size: 13px; }
+    .result-box { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- TOP AD -->
+  <div class="ad-banner ad-banner-top">
+    <!-- AdSense: data-ad-slot 여기에 삽입 -->
+    AD BANNER (728×90 / Responsive)
+  </div>
+
+  <!-- ══ LANGUAGE SCREEN ══ -->
+  <div id="lang-screen">
+    <!-- 픽셀 로고: 당근 위에 PIXEL DERBY -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:8px;">
+      <svg viewBox="0 0 160 54" style="width:min(320px,80vw);image-rendering:pixelated;" xmlns="http://www.w3.org/2000/svg">
+        <!-- ── PIXEL DERBY 글자 (도트 폰트, 각 글자 7×5 도트) ── -->
+        <!-- P -->
+        <g fill="#f7c948">
+          <rect x="2" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="6" y="2" width="2" height="2"/>
+          <rect x="2" y="4" width="2" height="2"/><rect x="6" y="4" width="2" height="2"/>
+          <rect x="2" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/>
+          <rect x="2" y="8" width="2" height="2"/>
+          <rect x="2" y="10" width="2" height="2"/>
+          <rect x="2" y="12" width="2" height="2"/>
+        </g>
+        <!-- I -->
+        <g fill="#f7c948">
+          <rect x="12" y="2" width="2" height="2"/><rect x="14" y="2" width="2" height="2"/><rect x="16" y="2" width="2" height="2"/>
+          <rect x="14" y="4" width="2" height="2"/><rect x="14" y="6" width="2" height="2"/>
+          <rect x="14" y="8" width="2" height="2"/><rect x="14" y="10" width="2" height="2"/>
+          <rect x="12" y="12" width="2" height="2"/><rect x="14" y="12" width="2" height="2"/><rect x="16" y="12" width="2" height="2"/>
+        </g>
+        <!-- X -->
+        <g fill="#f7c948">
+          <rect x="22" y="2" width="2" height="2"/><rect x="28" y="2" width="2" height="2"/>
+          <rect x="24" y="4" width="2" height="2"/><rect x="26" y="4" width="2" height="2"/>
+          <rect x="25" y="6" width="2" height="2"/>
+          <rect x="24" y="8" width="2" height="2"/><rect x="26" y="8" width="2" height="2"/>
+          <rect x="22" y="10" width="2" height="2"/><rect x="28" y="10" width="2" height="2"/>
+          <rect x="22" y="12" width="2" height="2"/><rect x="28" y="12" width="2" height="2"/>
+        </g>
+        <!-- E -->
+        <g fill="#f7c948">
+          <rect x="33" y="2" width="6" height="2"/>
+          <rect x="33" y="4" width="2" height="2"/>
+          <rect x="33" y="6" width="2" height="2"/><rect x="35" y="6" width="4" height="2"/>
+          <rect x="33" y="8" width="2" height="2"/>
+          <rect x="33" y="10" width="2" height="2"/>
+          <rect x="33" y="12" width="6" height="2"/>
+        </g>
+        <!-- L -->
+        <g fill="#f7c948">
+          <rect x="43" y="2" width="2" height="2"/>
+          <rect x="43" y="4" width="2" height="2"/><rect x="43" y="6" width="2" height="2"/>
+          <rect x="43" y="8" width="2" height="2"/><rect x="43" y="10" width="2" height="2"/>
+          <rect x="43" y="12" width="6" height="2"/>
+        </g>
+        <!-- 스페이스 후 D -->
+        <g fill="#ff6b35">
+          <rect x="53" y="2" width="2" height="2"/><rect x="55" y="2" width="2" height="2"/><rect x="57" y="2" width="2" height="2"/>
+          <rect x="53" y="4" width="2" height="2"/><rect x="59" y="4" width="2" height="2"/>
+          <rect x="53" y="6" width="2" height="2"/><rect x="59" y="6" width="2" height="2"/>
+          <rect x="53" y="8" width="2" height="2"/><rect x="59" y="8" width="2" height="2"/>
+          <rect x="53" y="10" width="2" height="2"/><rect x="59" y="10" width="2" height="2"/>
+          <rect x="53" y="12" width="2" height="2"/><rect x="55" y="12" width="2" height="2"/><rect x="57" y="12" width="2" height="2"/>
+        </g>
+        <!-- E -->
+        <g fill="#ff6b35">
+          <rect x="64" y="2" width="6" height="2"/>
+          <rect x="64" y="4" width="2" height="2"/>
+          <rect x="64" y="6" width="2" height="2"/><rect x="66" y="6" width="4" height="2"/>
+          <rect x="64" y="8" width="2" height="2"/>
+          <rect x="64" y="10" width="2" height="2"/>
+          <rect x="64" y="12" width="6" height="2"/>
+        </g>
+        <!-- R -->
+        <g fill="#ff6b35">
+          <rect x="74" y="2" width="2" height="2"/><rect x="76" y="2" width="2" height="2"/><rect x="78" y="2" width="2" height="2"/>
+          <rect x="74" y="4" width="2" height="2"/><rect x="78" y="4" width="2" height="2"/>
+          <rect x="74" y="6" width="2" height="2"/><rect x="76" y="6" width="2" height="2"/><rect x="78" y="6" width="2" height="2"/>
+          <rect x="74" y="8" width="2" height="2"/><rect x="77" y="8" width="2" height="2"/>
+          <rect x="74" y="10" width="2" height="2"/><rect x="78" y="10" width="2" height="2"/>
+          <rect x="74" y="12" width="2" height="2"/><rect x="79" y="12" width="2" height="2"/>
+        </g>
+        <!-- B -->
+        <g fill="#ff6b35">
+          <rect x="84" y="2" width="2" height="2"/><rect x="86" y="2" width="2" height="2"/><rect x="88" y="2" width="2" height="2"/>
+          <rect x="84" y="4" width="2" height="2"/><rect x="88" y="4" width="2" height="2"/>
+          <rect x="84" y="6" width="2" height="2"/><rect x="86" y="6" width="2" height="2"/><rect x="88" y="6" width="2" height="2"/>
+          <rect x="84" y="8" width="2" height="2"/><rect x="90" y="8" width="2" height="2"/>
+          <rect x="84" y="10" width="2" height="2"/><rect x="90" y="10" width="2" height="2"/>
+          <rect x="84" y="12" width="2" height="2"/><rect x="86" y="12" width="2" height="2"/><rect x="88" y="12" width="2" height="2"/>
+        </g>
+        <!-- Y -->
+        <g fill="#ff6b35">
+          <rect x="95" y="2" width="2" height="2"/><rect x="101" y="2" width="2" height="2"/>
+          <rect x="96" y="4" width="2" height="2"/><rect x="100" y="4" width="2" height="2"/>
+          <rect x="97" y="6" width="4" height="2"/>
+          <rect x="98" y="8" width="2" height="2"/><rect x="98" y="10" width="2" height="2"/><rect x="98" y="12" width="2" height="2"/>
+        </g>
+
+        <!-- ── 당근 (글자 아래 중앙) ── -->
+        <!-- 잎 -->
+        <g fill="#4a8c20">
+          <rect x="62" y="18" width="4" height="2"/>
+          <rect x="60" y="20" width="2" height="4"/>
+          <rect x="66" y="20" width="2" height="4"/>
+          <rect x="62" y="20" width="4" height="2"/>
+          <rect x="64" y="22" width="2" height="2"/>
+        </g>
+        <!-- 몸통 -->
+        <g fill="#f97316">
+          <rect x="58" y="24" width="12" height="2"/>
+          <rect x="56" y="26" width="16" height="2"/>
+          <rect x="56" y="28" width="16" height="2"/>
+          <rect x="58" y="30" width="12" height="2"/>
+          <rect x="60" y="32" width="8" height="2"/>
+          <rect x="62" y="34" width="4" height="2"/>
+          <rect x="63" y="36" width="2" height="2"/>
+          <rect x="63" y="38" width="2" height="2"/>
+          <rect x="63" y="40" width="2" height="2"/>
+        </g>
+        <!-- 광택 -->
+        <rect x="57" y="26" width="2" height="4" fill="#fed7aa" opacity="0.6"/>
+
+        <!-- ── 🏇 픽셀 말 실루엣 (당근 왼쪽) ── -->
+        <g fill="#f7c948" opacity="0.7">
+          <rect x="18" y="30" width="2" height="2"/><rect x="20" y="30" width="2" height="2"/>
+          <rect x="16" y="32" width="10" height="2"/>
+          <rect x="16" y="34" width="10" height="2"/>
+          <rect x="18" y="36" width="8" height="2"/>
+          <rect x="20" y="28" width="2" height="2"/><rect x="22" y="28" width="2" height="2"/>
+          <rect x="22" y="26" width="4" height="2"/><rect x="26" y="28" width="2" height="2"/>
+          <rect x="18" y="38" width="2" height="4"/><rect x="22" y="38" width="2" height="4"/>
+          <rect x="17" y="38" width="2" height="4"/><rect x="21" y="38" width="2" height="4"/>
+        </g>
+        <!-- 말 (당근 오른쪽) -->
+        <g fill="#ff6b35" opacity="0.7">
+          <rect x="106" y="30" width="2" height="2"/><rect x="108" y="30" width="2" height="2"/>
+          <rect x="104" y="32" width="10" height="2"/>
+          <rect x="104" y="34" width="10" height="2"/>
+          <rect x="106" y="36" width="8" height="2"/>
+          <rect x="108" y="28" width="2" height="2"/><rect x="110" y="28" width="2" height="2"/>
+          <rect x="110" y="26" width="4" height="2"/><rect x="114" y="28" width="2" height="2"/>
+          <rect x="106" y="38" width="2" height="4"/><rect x="110" y="38" width="2" height="4"/>
+          <rect x="105" y="38" width="2" height="4"/><rect x="109" y="38" width="2" height="4"/>
+        </g>
+      </svg>
+    </div>
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="selectLang('en')">🇬🇧 ENGLISH</button>
+      <button class="lang-btn" onclick="selectLang('ko')">🇰🇷 한국어</button>
+      <button class="lang-btn" onclick="selectLang('ja')">🇯🇵 日本語</button>
+      <button class="lang-btn" onclick="selectLang('es')">🇪🇸 ESPAÑOL</button>
+    </div>
+  </div>
+
+  <!-- ══ SETUP SCREEN ══ -->
+  <div id="setup-screen">
+    <div class="screen-header">
+      <span class="screen-title" id="txt-setup-title">🐴 HORSE SETUP</span>
+      <button class="btn-sm" onclick="goLang()" id="txt-back">◀ BACK</button>
+    </div>
+    <div class="horse-list-container" id="horse-list"></div>
+    <div class="setup-footer">
+      <button class="btn-add" id="btn-add-horse" onclick="addHorse()">
+        + <span id="txt-add-horse">ADD HORSE</span>
+      </button>
+      <div class="carrot-btn-wrap">
+        <button class="carrot-btn" onclick="startRace()" title="START!">
+          <!-- Carrot SVG pixel art -->
+          <svg width="48" height="64" viewBox="0 0 12 16" style="image-rendering:pixelated">
+            <!-- carrot body -->
+            <rect x="5" y="0" width="2" height="1" fill="#4a8c20"/>
+            <rect x="4" y="1" width="1" height="2" fill="#4a8c20"/>
+            <rect x="7" y="1" width="1" height="3" fill="#4a8c20"/>
+            <rect x="6" y="0" width="1" height="4" fill="#4a8c20"/>
+            <rect x="3" y="3" width="6" height="1" fill="#f97316"/>
+            <rect x="2" y="4" width="8" height="1" fill="#f97316"/>
+            <rect x="2" y="5" width="8" height="1" fill="#fb923c"/>
+            <rect x="2" y="6" width="8" height="1" fill="#f97316"/>
+            <rect x="3" y="7" width="6" height="1" fill="#f97316"/>
+            <rect x="3" y="8" width="6" height="1" fill="#fb923c"/>
+            <rect x="4" y="9" width="4" height="1" fill="#f97316"/>
+            <rect x="4" y="10" width="4" height="1" fill="#fb923c"/>
+            <rect x="5" y="11" width="2" height="1" fill="#f97316"/>
+            <rect x="5" y="12" width="2" height="1" fill="#fb923c"/>
+            <rect x="5" y="13" width="2" height="1" fill="#f97316"/>
+            <rect x="5" y="14" width="1" height="2" fill="#f97316"/>
+            <!-- shine -->
+            <rect x="3" y="4" width="1" height="2" fill="#fed7aa" opacity="0.6"/>
+          </svg>
+        </button>
+        <span class="carrot-label" id="txt-start-btn">START!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RACE SCREEN ══ -->
+  <div id="race-screen">
+    <div class="race-header">
+      <span class="race-title" id="txt-race-title">🏁 PIXEL DERBY</span>
+      <button class="btn-sm" onclick="backToSetup()" id="txt-to-setup">◀ SETUP</button>
+    </div>
+
+    <!-- 이벤트 자막 고정 띠 (헤더 바로 아래) -->
+    <div id="event-ticker">
+      <span class="ticker-msg" id="ticker-default" style="color:#555">🏇 &nbsp; RACE IN PROGRESS &nbsp; 🏇</span>
+    </div>
+
+    <div id="canvas-wrap">
+      <canvas id="raceCanvas"></canvas>
+
+      <div id="countdown-overlay">
+        <div class="countdown-num" id="countdown-num">3</div>
+      </div>
+
+      <div id="result-overlay">
+        <div class="result-box">
+          <div class="result-title" id="txt-result-title">🏆 RESULTS!</div>
+          <div id="result-list"></div>
+          <div class="result-btns">
+            <button class="btn-result" onclick="restartRace()" id="txt-again">▶ RACE AGAIN</button>
+            <button class="btn-result" onclick="backToSetup()" id="txt-to-setup2">◀ SETUP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="race-controls">
+      <button class="btn-sm" onclick="toggleMute()" id="mute-btn">🔊</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM AD -->
+  <div class="ad-banner ad-banner-bottom">
+    <!-- AdSense: data-ad-slot 여기에 삽입 -->
+    AD BANNER (320×50 / Responsive)
+  </div>
+
+</div><!-- #root -->
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════ */
+const T = {
+  en: {
+    setupTitle:'🐴 HORSE SETUP',
+    back:'◀ BACK',
+    addHorse:'ADD HORSE',
+    startBtn:'START!',
+    raceTitle:'🏁 PIXEL DERBY',
+    toSetup:'◀ SETUP',
+    resultTitle:'🏆 RESULTS!',
+    again:'▶ RACE AGAIN',
+    toSetup2:'◀ SETUP',
+    horseName: n => `Horse ${n}`,
+    eventFall:     n => `${n} FELL OVER! 😵`,
+    eventGraze:    n => `${n} IS GRAZING! 🌿`,
+    eventBoost:    n => `${n} TURBO BOOST! ⚡`,
+    eventMoonwalk: n => `${n} IS MOONWALKING! 🕺`,
+    countGo: 'GO!!',
+    minHorses:'Need at least 2 horses!',
+  },
+  ko: {
+    setupTitle:'🐴 말 설정',
+    back:'◀ 뒤로',
+    addHorse:'말 추가',
+    startBtn:'출발!',
+    raceTitle:'🏁 픽셀 경마',
+    toSetup:'◀ 설정',
+    resultTitle:'🏆 순위 결과!',
+    again:'▶ 다시 달리기',
+    toSetup2:'◀ 설정으로',
+    horseName: n => `${n}번 말`,
+    eventFall:     n => `${n}마, 꼬꾸라짐! 😵`,
+    eventGraze:    n => `${n}마, 풀 뜯는 중! 🌿`,
+    eventBoost:    n => `${n}마, 터보 질주! ⚡`,
+    eventMoonwalk: n => `${n}마, 선글라스 끼고 문워크 중! 🕺`,
+    countGo: '출발!!',
+    minHorses:'말이 최소 2마리 필요해요!',
+  },
+  ja: {
+    setupTitle:'🐴 馬の設定',
+    back:'◀ 戻る',
+    addHorse:'馬を追加',
+    startBtn:'スタート!',
+    raceTitle:'🏁 ピクセル競馬',
+    toSetup:'◀ 設定',
+    resultTitle:'🏆 レース結果!',
+    again:'▶ もう一度',
+    toSetup2:'◀ 設定へ',
+    horseName: n => `${n}番馬`,
+    eventFall:     n => `${n}、転倒! 😵`,
+    eventGraze:    n => `${n}、草を食べてる! 🌿`,
+    eventBoost:    n => `${n}、ターボ発動! ⚡`,
+    eventMoonwalk: n => `${n}、サングラスでムーンウォーク! 🕺`,
+    countGo: 'GO!!',
+    minHorses:'馬が2頭以上必要です!',
+  },
+  es: {
+    setupTitle:'🐴 CONFIGURAR CABALLOS',
+    back:'◀ VOLVER',
+    addHorse:'AÑADIR CABALLO',
+    startBtn:'¡SALIR!',
+    raceTitle:'🏁 DERBY PIXEL',
+    toSetup:'◀ CONFIGURAR',
+    resultTitle:'🏆 ¡RESULTADOS!',
+    again:'▶ OTRA CARRERA',
+    toSetup2:'◀ CONFIGURAR',
+    horseName: n => `Caballo ${n}`,
+    eventFall:     n => `¡${n} SE CAYÓ! 😵`,
+    eventGraze:    n => `¡${n} ESTÁ PASTANDO! 🌿`,
+    eventBoost:    n => `¡${n} TURBO! ⚡`,
+    eventMoonwalk: n => `¡${n} MOONWALK CON GAFAS! 🕺`,
+    countGo: '¡YA!!',
+    minHorses:'¡Necesitas al menos 2 caballos!',
+  }
+};
+
+let lang = 'ko';
+const t = key => T[lang][key];
+
+/* ═══════════════════════════════════════════════
+   HORSE COLORS
+═══════════════════════════════════════════════ */
+const HORSE_COLORS = [
+  '#e74c3c','#3498db','#2ecc71','#f39c12',
+  '#9b59b6','#1abc9c','#e67e22','#e91e8c',
+  '#00bcd4','#8bc34a','#ff5722','#607d8b'
+];
+
+/* ═══════════════════════════════════════════════
+   HORSE POOL
+═══════════════════════════════════════════════ */
+let horses = [];
+let nextId = 1;
+
+function addHorse() {
+  if (horses.length >= 12) return;
+  const id = nextId++;
+  const color = HORSE_COLORS[(horses.length) % HORSE_COLORS.length];
+  horses.push({ id, name: T[lang].horseName(id), color });
+  renderHorseList();
+  updateAddBtn();
+}
+
+function removeHorse(id) {
+  if (horses.length <= 2) return;
+  horses = horses.filter(h => h.id !== id);
+  renderHorseList();
+  updateAddBtn();
+}
+
+function updateAddBtn() {
+  const btn = document.getElementById('btn-add-horse');
+  btn.disabled = (horses.length >= 12);
+}
+
+function renderHorseList() {
+  const list = document.getElementById('horse-list');
+  list.innerHTML = '';
+  horses.forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'horse-row';
+    row.innerHTML = `
+      <span class="horse-number" style="color:${h.color}">#${i+1}</span>
+      <canvas class="horse-dot-preview" width="28" height="20" data-hid="${h.id}"></canvas>
+      <input class="horse-name-input" type="text" value="${escHtml(h.name)}"
+        maxlength="16" oninput="updateHorseName(${h.id}, this.value)"
+        placeholder="${T[lang].horseName(i+1)}">
+      <button class="btn-del" onclick="removeHorse(${h.id})" title="Remove">✕</button>
+    `;
+    list.appendChild(row);
+
+    // Draw mini horse preview
+    const cv = row.querySelector(`canvas[data-hid="${h.id}"]`);
+    drawMiniHorse(cv, h.color);
+  });
+}
+
+function escHtml(s) { return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function updateHorseName(id, val) {
+  const h = horses.find(x => x.id === id);
+  if (h) h.name = val || T[lang].horseName(horses.indexOf(h)+1);
+}
+
+/* ── Mini horse preview (14×11 dot) ── */
+function drawMiniHorse(canvas, color) {
+  const ctx = canvas.getContext('2d');
+  const P = (x,y,c) => { ctx.fillStyle=c; ctx.fillRect(x,y,1,1); };
+  const R = (xs,y,c) => xs.forEach(x=>P(x,y,c));
+  ctx.clearRect(0,0,28,22);
+  // scale 2x of the 14x11 design
+  const S = 2;
+  const px = (dx,dy,c) => { ctx.fillStyle=c; ctx.fillRect(dx*S,dy*S,S,S); };
+  const c = color, m='#111', h='#2a2a2a', eye='#fff';
+  // body
+  [4,5,6,7,8,9].forEach(x=>px(x,3,c));
+  [3,4,5,6,7,8,9,10].forEach(x=>px(x,4,c));
+  [3,4,5,6,7,8,9,10].forEach(x=>px(x,5,c));
+  [4,5,6,7,8,9].forEach(x=>px(x,6,c));
+  // neck+head
+  px(10,3,c); px(10,4,c);
+  px(11,2,c); px(12,2,c); px(11,3,c); px(12,3,c); px(13,3,c); px(13,4,c);
+  // eye+mane
+  px(12,2,eye); px(10,1,m); px(11,1,m); px(12,1,m);
+  // tail
+  px(3,4,shadeColor(c,-55)); px(2,5,shadeColor(c,-55));
+  // legs
+  px(5,7,c); px(5,8,h); px(7,7,c); px(7,8,h);
+  px(4,7,c); px(4,8,h); px(6,7,c); px(6,8,h);
+}
+
+/* ═══════════════════════════════════════════════
+   PIXEL HORSE SPRITE DRAWING (on race canvas)
+═══════════════════════════════════════════════ */
+// 3-frame walking animation: leg positions
+const LEG_FRAMES = [
+  // frame 0: legs normal
+  [
+    [2,7],[2,8],[2,9],   // front front
+    [4,7],[4,8],[4,9],   // front back
+    [7,7],[7,8],[7,9],   // rear front
+    [9,7],[9,8],[9,9],   // rear back
+  ],
+  // frame 1: striding
+  [
+    [1,7],[1,8],[1,9],
+    [3,7],[3,8],[3,9],
+    [6,7],[6,8],[9,8],
+    [8,7],[8,8],[9,9],
+  ],
+  // frame 2: other stride
+  [
+    [3,7],[3,8],[3,9],
+    [5,7],[5,8],[5,9],
+    [8,7],[8,8],[8,9],
+    [10,7],[10,8],[10,9],
+  ],
+];
+
+function drawHorse(ctx, x, y, color, frame, fallen, grazing, moonwalk) {
+  const S = 3;
+  const px = (dx,dy,c) => { ctx.fillStyle=c; ctx.fillRect(Math.round(x+dx*S), Math.round(y+dy*S), S, S); };
+  const row = (xs,dy,c) => xs.forEach(dx => px(dx,dy,c));
+  const c=color, dark=shadeColor(color,-55), hoof='#1a1a1a', mane='#111', eye='#fff';
+
+  // ── 넘어짐 ──
+  if (fallen) {
+    row([3,4,5,6,7,8,9,10],4,c); row([2,3,4,5,6,7,8,9,10,11],5,c);
+    row([2,3,4,5,6,7,8,9,10,11],6,c); row([3,4,5,6,7,8,9,10],7,c);
+    px(11,5,c); px(12,5,c); px(12,6,c); px(13,6,c); px(13,7,c);
+    px(11,4,mane); px(13,5,eye);
+    px(4,3,c); px(4,2,hoof); px(6,3,c); px(6,2,hoof);
+    px(8,3,c); px(8,2,hoof); px(10,3,c); px(10,2,hoof);
+    ctx.font=`${S*3}px serif`; ctx.fillText('💫',x+12*S,y+2*S);
+    return;
+  }
+
+  // ── 풀 뜯기 ──
+  if (grazing) {
+    row([4,5,6,7,8,9],3,c); row([3,4,5,6,7,8,9,10],4,c);
+    row([3,4,5,6,7,8,9,10],5,c); row([4,5,6,7,8,9],6,c);
+    px(10,5,c); px(11,6,c); px(11,7,c); px(12,7,c);
+    px(12,8,c); px(13,8,c); px(13,9,c); px(14,8,c);
+    px(12,7,mane); px(11,6,mane); px(13,8,eye);
+    px(3,4,dark); px(2,5,dark); px(2,6,dark);
+    px(4,7,c); px(4,8,c); px(4,9,hoof);
+    px(5,7,c); px(5,8,c); px(5,9,hoof);
+    px(7,7,c); px(7,8,c); px(7,9,hoof);
+    px(8,7,c); px(8,8,c); px(8,9,hoof);
+    ctx.font=`${S*2}px serif`; ctx.fillText('🌿',x+14*S,y+11*S);
+    return;
+  }
+
+  // ── 문워크: 뒤를 향한 말 + 픽셀 선글라스 ──
+  if (moonwalk) {
+    // 몸체
+    row([4,5,6,7,8,9],3,c);
+    row([3,4,5,6,7,8,9,10],4,c);
+    row([3,4,5,6,7,8,9,10],5,c);
+    row([4,5,6,7,8,9],6,c);
+    // 목+머리 (왼쪽 방향)
+    px(3,3,c); px(3,4,c);
+    px(0,3,c); px(1,3,c); px(2,3,c); px(0,4,c); px(1,4,c); px(2,4,c); px(0,5,c);
+    // 픽셀 선글라스
+    row([0,1,2],2,'#111');
+    px(0,2,'#4a90d9'); px(1,2,'#4a90d9');   // 왼쪽 렌즈 파란 반사
+    px(0,3,'#1a3a6a'); px(1,3,'#1a3a6a');   // 렌즈 안쪽
+    px(2,2,'#888'); px(2,3,'#555');          // 브릿지/프레임
+    // 갈기
+    px(2,2,mane); px(3,2,mane); px(4,2,mane);
+    // 꼬리 (오른쪽)
+    px(10,4,dark); px(11,5,dark); px(11,6,dark); px(10,6,dark);
+    // 문워크 다리 (슬라이딩, 2프레임)
+    const mf = frame % 2;
+    if (mf === 0) {
+      px(9,7,c);  px(10,8,c); px(10,9,hoof);
+      px(8,7,c);  px(8,8,c);  px(9,9,hoof);
+      px(4,7,c);  px(3,8,c);  px(3,9,hoof);
+      px(5,7,c);  px(5,8,c);  px(4,9,hoof);
+    } else {
+      px(10,7,c); px(10,8,c); px(11,9,hoof);
+      px(8,7,c);  px(9,8,c);  px(9,9,hoof);
+      px(3,7,c);  px(2,8,c);  px(2,9,hoof);
+      px(5,7,c);  px(4,8,c);  px(4,9,hoof);
+    }
+    ctx.font=`${S*2}px serif`;
+    ctx.fillText('🎵', x - S*3, y + S*2);
+    return;
+  }
+
+  // ── 질주 4프레임 갤럽 ──
+  row([4,5,6,7,8,9],3,c);
+  row([3,4,5,6,7,8,9,10],4,c);
+  row([3,4,5,6,7,8,9,10],5,c);
+  row([4,5,6,7,8,9],6,c);
+  px(10,3,c); px(10,4,c);
+  px(11,2,c); px(12,2,c); px(11,3,c); px(12,3,c); px(13,3,c); px(13,4,c);
+  px(12,2,eye);
+  ctx.fillStyle='#000'; ctx.fillRect(Math.round(x+12*S)+1, Math.round(y+2*S)+1, 2, 2);
+  px(10,1,mane); px(11,1,mane); px(12,1,mane);
+  px(3,4,dark); px(2,5,dark); px(2,6,dark); px(3,6,dark);
+
+  const f = frame % 4;
+  if (f === 0) {
+    px(11,7,c); px(11,8,c); px(11,9,hoof);
+    px(10,7,c); px(10,8,c); px(10,9,hoof);
+    px(5,7,c);  px(5,8,c);  px(5,9,hoof);
+    px(4,7,c);  px(4,8,c);  px(4,9,hoof);
+  } else if (f === 1) {
+    px(12,6,c); px(13,7,c); px(13,8,hoof);
+    px(11,6,c); px(11,7,c); px(12,8,hoof);
+    px(4,7,c);  px(3,8,c);  px(3,9,hoof);
+    px(5,7,c);  px(5,8,c);  px(4,9,hoof);
+  } else if (f === 2) {
+    px(13,6,c); px(14,7,hoof);
+    px(11,6,c); px(12,7,c); px(12,8,hoof);
+    px(3,7,c);  px(2,8,hoof);
+    px(5,6,c);  px(5,7,c);  px(4,8,hoof);
+  } else {
+    px(12,7,c); px(12,8,c); px(12,9,hoof);
+    px(10,7,c); px(11,8,c); px(11,9,hoof);
+    px(5,7,c);  px(6,8,c);  px(6,9,hoof);
+    px(4,7,c);  px(4,8,c);  px(5,9,hoof);
+  }
+}
+
+function shadeColor(hex, amt) {
+  const num = parseInt(hex.replace('#',''),16);
+  const r = Math.min(255,Math.max(0,(num>>16)+amt));
+  const g = Math.min(255,Math.max(0,((num>>8)&0xff)+amt));
+  const b = Math.min(255,Math.max(0,(num&0xff)+amt));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   AUDIO ENGINE
+═══════════════════════════════════════════════ */
+let audioCtx = null;
+let muted = false;
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function beep(freq, dur, type='square', vol=0.18, delay=0) {
+  if (muted) return;
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime+delay);
+    gain.gain.setValueAtTime(vol, ctx.currentTime+delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+delay+dur);
+    osc.start(ctx.currentTime+delay);
+    osc.stop(ctx.currentTime+delay+dur+0.05);
+  } catch(e){}
+}
+
+function playCountdown(n) {
+  if (n > 0) {
+    beep(440, 0.2, 'square', 0.22);
+  } else {
+    // GO! fanfare
+    [523,659,784,1047].forEach((f,i) => beep(f, 0.15, 'square', 0.25, i*0.08));
+  }
+}
+
+let hoofInterval = null;
+let hoofBeat = 0;
+function startHoofSound() {
+  if (muted) return;
+  clearInterval(hoofInterval);
+  hoofBeat = 0;
+  hoofInterval = setInterval(() => {
+    if (muted) return;
+    if (raceState !== 'running') return;
+    const pattern = [180, 0, 165, 0, 185, 0, 160, 0];
+    const n = pattern[hoofBeat % pattern.length];
+    if (n > 0) beep(n, 0.04, 'sawtooth', 0.07 + Math.random()*0.04);
+    hoofBeat++;
+  }, 95);
+}
+function stopHoofSound() { clearInterval(hoofInterval); hoofInterval = null; }
+
+function playFallSound() {
+  beep(300, 0.08, 'square', 0.2);
+  beep(200, 0.1, 'square', 0.18, 0.1);
+  beep(120, 0.3, 'sawtooth', 0.15, 0.2);
+}
+
+function playGrazeSound() {
+  beep(800, 0.05, 'sine', 0.1);
+  beep(900, 0.05, 'sine', 0.1, 0.1);
+}
+
+function playBoostSound() {
+  beep(600, 0.05, 'square', 0.2);
+  beep(800, 0.05, 'square', 0.2, 0.06);
+  beep(1100, 0.08, 'square', 0.22, 0.12);
+}
+
+function playMoonwalkSound() {
+  // 팝 스타일 리듬감 있는 음
+  [440,494,440,392].forEach((f,i) => beep(f, 0.10, 'square', 0.14, i*0.12));
+  beep(330, 0.18, 'sine', 0.10, 0.50);
+}
+
+function playFinishSound() {
+  // 1등 통과 시 작은 팡파레 (발굽 소리는 계속)
+  [784, 1047, 784, 1047].forEach((f,i) => beep(f, 0.08, 'square', 0.18, i*0.07));
+}
+
+function playAllFinishFanfare() {
+  // 마지막 말까지 들어온 후 빠밤~ 효과음
+  stopHoofSound();
+  const fanfare = [
+    [523, 0.00], [523, 0.10], [659, 0.20], [784, 0.30],
+    [784, 0.40], [880, 0.52], [1047, 0.65], [1047, 0.80],
+    [1047, 0.95], [880, 1.05], [784, 1.18],
+  ];
+  fanfare.forEach(([f, t]) => beep(f, 0.18, 'square', 0.28, t));
+  // 마지막에 심벌즈 느낌 노이즈
+  setTimeout(() => {
+    beep(200, 0.4, 'sawtooth', 0.12);
+    beep(400, 0.3, 'sawtooth', 0.10, 0.05);
+  }, 1200);
+}
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+  if (muted) stopHoofSound();
+  else if (raceState === 'running') startHoofSound();
+}
+
+/* ═══════════════════════════════════════════════
+   RACE ENGINE
+═══════════════════════════════════════════════ */
+const canvas = document.getElementById('raceCanvas');
+const ctx2 = canvas.getContext('2d');
+
+let raceState = 'idle'; // idle | countdown | running | finished
+let raceHorses = [];
+let finishOrder = [];
+let animFrame = null;
+let lastTime = 0;
+
+const TRACK_PADDING_TOP = 58;
+const TRACK_PADDING_BOTTOM = 16;
+const FINISH_X_RATIO = 0.87;
+const HORSE_SPRITE_W = 15;
+const HORSE_SPRITE_H = 12;
+const HORSE_SCALE = 3;
+const HORSE_W = HORSE_SPRITE_W * HORSE_SCALE; // 45
+const HORSE_H = HORSE_SPRITE_H * HORSE_SCALE; // 36
+
+// 가상 트랙 거리 — baseSpeed ~110px/s 기준 약 27초, 이벤트 포함 시 15~25초
+const RACE_DISTANCE = 3000;
+// 보너스 랜덤 이벤트 확률 (보장 이벤트 위에 추가)
+const BONUS_EVENT_PROB = 0.020;
+
+// 이벤트 타입 풀 (moonwalk 포함)
+const EVENT_TYPES = ['fallen','grazing','boosting','moonwalk'];
+
+function randomEventType() {
+  const r = Math.random();
+  // 4종 이벤트 균등 25%씩
+  return r < 0.25 ? 'fallen' : r < 0.50 ? 'grazing' : r < 0.75 ? 'boosting' : 'moonwalk';
+}
+
+function initRaceHorses() {
+  const ch = canvas.height;
+  const usable = ch - TRACK_PADDING_TOP - TRACK_PADDING_BOTTOM;
+  const laneH = usable / horses.length;
+
+  raceHorses = horses.map((h, i) => {
+    // 말마다 2~4회 랜덤 이벤트를 레이스 구간에 고르게 예약
+    const numEvents = 2 + Math.floor(Math.random() * 3); // 2, 3, 4 중 랜덤
+    const events = [];
+
+    // 전체 구간(10%~92%)을 numEvents 조각으로 나눠 각 조각 안에서 랜덤 위치 배정
+    const segSize = 0.82 / numEvents;
+    for (let e = 0; e < numEvents; e++) {
+      const segStart = 0.10 + e * segSize;
+      const dist = RACE_DISTANCE * (segStart + Math.random() * segSize * 0.85);
+      events.push({ dist, type: randomEventType(), done: false });
+    }
+    // dist 오름차순 정렬 (겹침 방지)
+    events.sort((a, b) => a.dist - b.dist);
+
+    return {
+      ...h,
+      dist: 0,
+      x: 30,
+      y: TRACK_PADDING_TOP + i * laneH + (laneH - HORSE_H) / 2,
+      laneY: TRACK_PADDING_TOP + i * laneH,
+      laneH,
+      speed: 0,
+      baseSpeed: 105 + Math.random() * 35,
+      frame: 0,
+      frameTimer: 0,
+      status: 'running',
+      statusTimer: 0,
+      finished: false,
+      rank: 0,
+      events, // 예약된 이벤트 배열
+    };
+  });
+  finishOrder = [];
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+}
+
+/* ── EVENT SPAWN ── */
+function spawnEvent(h, type) {
+  h.status = type;
+  h.statusTimer = type === 'fallen'    ? 2.2
+                : type === 'grazing'   ? 3.2
+                : type === 'boosting'  ? 1.6
+                : /* moonwalk */         3.5;
+  if (type === 'fallen')    { showSubtitle(T[lang].eventFall(h.name));      playFallSound(); }
+  if (type === 'grazing')   { showSubtitle(T[lang].eventGraze(h.name));     playGrazeSound(); }
+  if (type === 'boosting')  { showSubtitle(T[lang].eventBoost(h.name));     playBoostSound(); }
+  if (type === 'moonwalk')  { showSubtitle(T[lang].eventMoonwalk(h.name));  playMoonwalkSound(); }
+}
+
+function updateHorsePhysics(h, dt) {
+  if (h.finished) return;
+
+  // 상태 타이머 감소
+  if (h.status !== 'running') {
+    h.statusTimer -= dt;
+    if (h.statusTimer <= 0) h.status = 'running';
+  }
+
+  let spd = 0;
+  if (h.status === 'running') {
+    h.baseSpeed += (Math.random() - 0.5) * 30 * dt;
+    h.baseSpeed = Math.max(55, Math.min(230, h.baseSpeed));
+    spd = h.baseSpeed;
+
+    // 예약된 이벤트 체크 (dist 기준, 가장 가까운 미발동 이벤트)
+    const nextEv = h.events.find(e => !e.done && h.dist >= e.dist);
+    if (nextEv) {
+      nextEv.done = true;
+      spawnEvent(h, nextEv.type);
+      spd = 0;
+    }
+    // 보너스 랜덤 이벤트 (낮은 확률, 예약 이벤트와 별개)
+    else if (Math.random() < BONUS_EVENT_PROB * dt) {
+      spawnEvent(h, randomEventType());
+      spd = 0;
+    }
+  } else if (h.status === 'boosting') {
+    spd = h.baseSpeed * 2.1;
+  } else if (h.status === 'moonwalk') {
+    // 뒤로 이동! (음수 속도)
+    spd = -(h.baseSpeed * 0.6);
+  }
+  // fallen / grazing → spd = 0
+
+  h.speed = spd;
+  h.dist += spd * dt;
+  h.dist = Math.max(0, h.dist); // 시작선 뒤로는 못 가게
+
+  // 가상 거리 -> 화면 x 매핑
+  const finishX = canvas.width * FINISH_X_RATIO;
+  const trackDisplayW = finishX - 30 - HORSE_W;
+  h.x = 30 + (h.dist / RACE_DISTANCE) * trackDisplayW;
+
+  // 프레임 애니메이션 (4프레임 갤럽)
+  if (Math.abs(spd) > 0) {
+    h.frameTimer += dt;
+    if (h.frameTimer > 0.10) { h.frame = (h.frame + 1) % 4; h.frameTimer = 0; }
+  }
+
+  // 결승선 도달 체크
+  if (h.dist >= RACE_DISTANCE && !h.finished) {
+    h.finished = true;
+    h.dist = RACE_DISTANCE;
+    h.x = 30 + trackDisplayW;
+    finishOrder.push(h.id);
+    h.rank = finishOrder.length;
+    if (h.rank === 1) playFinishSound();
+  }
+}
+
+/* ── DRAW TRACK ── */
+function drawTrack() {
+  const cw = canvas.width, ch = canvas.height;
+  const finishX = cw * FINISH_X_RATIO;
+  const trackTop = TRACK_PADDING_TOP;
+  const trackBot = ch - TRACK_PADDING_BOTTOM;
+  const trackH = trackBot - trackTop;
+  const nHorses = Math.max(1, raceHorses.length);
+  const laneH = trackH / nHorses;
+
+  // Background fill
+  ctx2.fillStyle = '#0d1f0a';
+  ctx2.fillRect(0, 0, cw, ch);
+
+  // Turf stripes
+  for (let y = trackTop; y < trackBot; y += 9) {
+    ctx2.fillStyle = (Math.floor((y - trackTop) / 9) % 2 === 0) ? '#1b4a10' : '#1e5212';
+    ctx2.fillRect(0, y, cw, Math.min(9, trackBot - y));
+  }
+
+  // Per-lane subtle color tint
+  raceHorses.forEach((h, i) => {
+    ctx2.fillStyle = h.color + '14';
+    ctx2.fillRect(0, trackTop + i * laneH, cw, laneH);
+  });
+
+  // Lane dividers (dashed)
+  ctx2.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx2.setLineDash([10, 8]);
+  ctx2.lineWidth = 1;
+  for (let i = 1; i < nHorses; i++) {
+    ctx2.beginPath();
+    ctx2.moveTo(0, trackTop + i * laneH);
+    ctx2.lineTo(cw, trackTop + i * laneH);
+    ctx2.stroke();
+  }
+  ctx2.setLineDash([]);
+
+  // Pixel crowd dots along the top edge
+  const crowd = ['#e74c3c','#3498db','#f7c948','#4ecb71','#9b59b6','#e67e22','#fff','#e91e8c'];
+  for (let crowdX = 4; crowdX < cw - 4; crowdX += 7) {
+    const col = crowd[Math.floor(crowdX / 7) % crowd.length];
+    const bounce = Math.sin(crowdX * 0.4 + Date.now() * 0.001) > 0.5 ? 2 : 0;
+    ctx2.fillStyle = col;
+    ctx2.fillRect(crowdX, trackTop - 7 - bounce, 5, 5 + bounce);
+    ctx2.fillStyle = '#111';
+    ctx2.fillRect(crowdX + 1, trackTop - 9 - bounce, 3, 2);
+  }
+
+  // START line (striped pole)
+  for (let y = trackTop; y < trackBot; y += 10) {
+    ctx2.fillStyle = (Math.floor((y - trackTop) / 10) % 2 === 0) ? '#fff' : '#e74c3c';
+    ctx2.fillRect(26, y, 4, Math.min(10, trackBot - y));
+  }
+  ctx2.fillStyle = '#f7c948';
+  ctx2.font = 'bold 9px monospace';
+  ctx2.fillText('START', 2, trackTop - 9);
+
+  // FINISH line (checkered)
+  const fW = 6, fH = 7;
+  const fRows = Math.ceil(trackH / fH);
+  for (let row = 0; row < fRows; row++) {
+    for (let fCol = 0; fCol < 2; fCol++) {
+      ctx2.fillStyle = (row + fCol) % 2 === 0 ? '#fff' : '#111';
+      ctx2.fillRect(finishX + fCol * fW, trackTop + row * fH, fW, Math.min(fH, trackBot - trackTop - row * fH));
+    }
+  }
+  ctx2.fillStyle = '#f7c948';
+  ctx2.fillText('FINISH', finishX - 42, trackTop - 9);
+
+  // Pixel trees beyond finish
+  drawPixelTree(finishX + 20, trackTop + 6, '#2d8a1a');
+  if (cw > 380) drawPixelTree(finishX + 46, trackTop + 14, '#1e6e12');
+  if (cw > 480) drawPixelTree(finishX + 70, trackTop + 4, '#2b7a18');
+  // Lane number badges on far left
+  raceHorses.forEach((h, i) => {
+    const ly = trackTop + i * laneH + laneH / 2 + 4;
+    ctx2.fillStyle = h.color + 'bb';
+    ctx2.fillRect(0, ly - 10, 18, 12);
+    ctx2.fillStyle = '#000';
+    ctx2.font = 'bold 9px monospace';
+    ctx2.fillText(`#${i+1}`, 2, ly);
+  });
+
+  // Scoreboard (top)
+  drawScoreboard();
+}
+
+function drawPixelTree(x, y, color) {
+  const P = (dx, dy, c) => { ctx2.fillStyle = c; ctx2.fillRect(x + dx * 3, y + dy * 3, 3, 3); };
+  const trunk = '#6b3f1a';
+  [[2,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[1,3],[2,3],[3,3]].forEach(([dx,dy]) => P(dx,dy,color));
+  P(2,4,trunk); P(2,5,trunk);
+}
+
+function drawScoreboard() {
+  const cw = canvas.width;
+  // Header bg
+  ctx2.fillStyle = 'rgba(0,0,0,0.82)';
+  ctx2.fillRect(0, 0, cw, TRACK_PADDING_TOP);
+  ctx2.strokeStyle = '#f7c948';
+  ctx2.lineWidth = 2;
+  ctx2.beginPath();
+  ctx2.moveTo(0, TRACK_PADDING_TOP);
+  ctx2.lineTo(cw, TRACK_PADDING_TOP);
+  ctx2.stroke();
+
+  const sorted = [...raceHorses].sort((a,b) => b.dist - a.dist);
+  const finishX = cw * FINISH_X_RATIO;
+  const maxVisible = Math.min(sorted.length, Math.floor(cw / 70));
+  const colW = Math.floor((cw - 4) / maxVisible);
+
+  sorted.slice(0, maxVisible).forEach((h, i) => {
+    const bx = 2 + i * colW;
+    const pct = Math.max(0, Math.min(1, (h.dist || 0) / RACE_DISTANCE));
+
+    // Color block
+    ctx2.fillStyle = h.color;
+    ctx2.fillRect(bx, 4, colW - 3, 7);
+
+    // Name
+    ctx2.fillStyle = '#f0e6d3';
+    ctx2.font = `bold 9px monospace`;
+    ctx2.fillText(h.name.substring(0, Math.floor(colW/7)), bx + 2, 22);
+
+    // Progress bar
+    const barY = 26, barH = 5, barW = colW - 6;
+    ctx2.fillStyle = '#333';
+    ctx2.fillRect(bx + 2, barY, barW, barH);
+    ctx2.fillStyle = h.finished ? '#ffd700' :
+                     h.status === 'fallen' ? '#e74c3c' :
+                     h.status === 'grazing' ? '#4ecb71' :
+                     h.status === 'boosting' ? '#ffeb3b' : h.color;
+    ctx2.fillRect(bx + 2, barY, Math.round(barW * pct), barH);
+
+    // Status icon
+    if (h.status === 'fallen')   ctx2.fillText('😵', bx + barW - 4, 23);
+    else if (h.status === 'grazing') ctx2.fillText('🌿', bx + barW - 4, 23);
+    else if (h.status === 'boosting') ctx2.fillText('⚡', bx + barW - 4, 23);
+    if (h.finished && h.rank > 0) {
+      ctx2.fillStyle = h.rank===1?'#ffd700':h.rank===2?'#ccc':'#cd7f32';
+      ctx2.fillText(['🥇','🥈','🥉'][h.rank-1]||`#${h.rank}`, bx+barW-4, 23);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════
+   픽셀 메달 / 순위 배지 드로잉
+══════════════════════════════════════════════ */
+
+// 결승선 우측에 그리는 도트 순위 배지 (캔버스용)
+function drawFinishRankBadge(ctx, x, y, rank, horseName, horseColor) {
+  const P = 3; // 픽셀 단위 크기
+
+  // 배지 색상
+  const gold   = ['#ffd700','#ffb800','#cc9200','#fff8c0'];
+  const silver = ['#d0d0d0','#b0b0b0','#888','#f0f0f0'];
+  const bronze = ['#cd7f32','#a85c20','#7a3f10','#f4c08a'];
+  const plain  = ['#607d8b','#455a64','#263238','#b0bec5'];
+
+  const pal = rank===1 ? gold : rank===2 ? silver : rank===3 ? bronze : plain;
+  const [main, dark, darker, light] = pal;
+
+  const bx = x + 6;
+  const by = y;
+
+  // ── 메달 원 (12×12 도트) ──
+  const circle = [
+    [3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
+    [1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],
+    [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],
+    [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],
+    [0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[11,4],
+    [0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],
+    [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],
+    [0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],
+    [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],
+    [0,9],[1,9],[2,9],[3,9],[4,9],[5,9],[6,9],[7,9],[8,9],[9,9],[10,9],[11,9],
+    [1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[10,10],
+    [3,11],[4,11],[5,11],[6,11],[7,11],[8,11],
+  ];
+  circle.forEach(([dx,dy]) => {
+    ctx.fillStyle = main;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // 하이라이트 (왼쪽 위)
+  [[3,1],[4,1],[5,1],[1,2],[2,2],[3,2],[1,3],[2,3],[1,4]].forEach(([dx,dy]) => {
+    ctx.fillStyle = light;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // 테두리 어둠
+  [[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
+   [0,3],[11,3],[0,8],[11,8],
+   [3,11],[4,11],[5,11],[6,11],[7,11],[8,11]].forEach(([dx,dy]) => {
+    ctx.fillStyle = dark;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // ── 리본 (메달 위) ──
+  const ribCol = rank===1?'#e6ac00':rank===2?'#9e9e9e':rank===3?'#8b5a1a':'#546e7a';
+  [[4,-2],[5,-2],[6,-2],[7,-2],[4,-1],[5,-1],[6,-1],[7,-1]].forEach(([dx,dy]) => {
+    ctx.fillStyle = ribCol;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // ── 숫자 (1/2/3) 도트 ──
+  drawPixelDigit(ctx, bx + 3*P, by + 3*P, rank, P, darker);
+
+  // ── 이름 라벨 ──
+  const labelX = bx + 12*P + 4;
+  const labelY = by + 6*P;
+  ctx.font = 'bold 10px monospace';
+  const nameStr = horseName.substring(0, 9);
+  const tw = ctx.measureText(nameStr).width;
+  // 배경
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillRect(labelX - 2, labelY - 10, tw + 6, 13);
+  // 테두리
+  ctx.strokeStyle = horseColor;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(labelX - 2, labelY - 10, tw + 6, 13);
+  // 텍스트
+  ctx.fillStyle = horseColor;
+  ctx.fillText(nameStr, labelX, labelY);
+}
+
+// 픽셀 숫자 렌더링 — 1~12 모두 지원, 스케일 가변
+function drawPixelDigit(ctx, x, y, n, P, color) {
+  ctx.fillStyle = color;
+  // 각 숫자의 도트 좌표 (5×7 grid)
+  const D = {
+    0: [[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[0,3],[4,3],[0,4],[4,4],[0,5],[4,5],[1,6],[2,6],[3,6]],
+    1: [[2,0],[1,1],[2,1],[2,2],[2,3],[2,4],[2,5],[1,6],[2,6],[3,6]],
+    2: [[1,0],[2,0],[3,0],[0,1],[4,1],[4,2],[3,3],[2,3],[1,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6]],
+    3: [[1,0],[2,0],[3,0],[4,1],[4,2],[2,3],[3,3],[4,4],[4,5],[1,6],[2,6],[3,6]],
+    4: [[0,0],[3,0],[0,1],[3,1],[0,2],[3,2],[0,3],[1,3],[2,3],[3,3],[4,3],[3,4],[3,5],[3,6]],
+    5: [[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[1,2],[2,2],[3,2],[4,3],[4,4],[4,5],[0,5],[1,6],[2,6],[3,6]],
+    6: [[1,0],[2,0],[3,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[0,4],[4,4],[0,5],[4,5],[1,6],[2,6],[3,6]],
+    7: [[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[3,2],[2,3],[2,4],[2,5],[2,6]],
+    8: [[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[1,3],[2,3],[3,3],[0,4],[4,4],[0,5],[4,5],[1,6],[2,6],[3,6]],
+    9: [[1,0],[2,0],[3,0],[0,1],[4,1],[0,2],[4,2],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[1,6],[2,6],[3,6]],
+  };
+  if (n <= 9) {
+    (D[n]||[]).forEach(([dx,dy]) => ctx.fillRect(x+dx*P, y+dy*P, P, P));
+  } else {
+    // 두 자리: 10, 11, 12
+    const tens = Math.floor(n/10);
+    const ones = n % 10;
+    (D[tens]||[]).forEach(([dx,dy]) => ctx.fillRect(x+dx*P, y+dy*P, P, P));
+    (D[ones]||[]).forEach(([dx,dy]) => ctx.fillRect(x+(dx+6)*P, y+dy*P, P, P));
+  }
+}
+
+// 결승선 우측 배지 — 각 말의 레인 y좌표 중심에 정확히 배치, 레인 높이에 맞게 크기 조절
+function drawFinishRankBadge(ctx, finishX, laneY, laneH, rank, horseName, horseColor) {
+  // 레인 높이에 따라 배지 스케일 결정 (최소 1, 최대 3)
+  const P = Math.max(1, Math.min(3, Math.floor(laneH / 14)));
+  const medalW = 12 * P;
+  const medalH = 12 * P;
+  const bx = finishX + 8;
+  const by = Math.round(laneY + laneH/2 - medalH/2 - P); // 레인 세로 중앙 정렬
+
+  // 배지 색상
+  const PALS = {
+    1: { main:'#ffd700', dark:'#b8860b', light:'#fff8c0', rib:'#e6ac00' },
+    2: { main:'#d8d8d8', dark:'#888',    light:'#f5f5f5', rib:'#aaa'    },
+    3: { main:'#cd7f32', dark:'#7a3f10', light:'#f4c08a', rib:'#a05a20' },
+  };
+  const pal = PALS[rank] || { main:'#546e7a', dark:'#263238', light:'#b0bec5', rib:'#455a64' };
+
+  // 리본 (배지 위)
+  if (P >= 2) {
+    ctx.fillStyle = pal.rib;
+    for (let rx=3;rx<=8;rx++) ctx.fillRect(bx+rx*P, by-P*2, P, P*2);
+  }
+
+  // 원형 메달 채우기
+  const circle = [
+    [3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
+    [1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],
+    [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],
+    [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],
+    [0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[11,4],
+    [0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],
+    [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],
+    [0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],
+    [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],
+    [0,9],[1,9],[2,9],[3,9],[4,9],[5,9],[6,9],[7,9],[8,9],[9,9],[10,9],[11,9],
+    [1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[10,10],
+    [3,11],[4,11],[5,11],[6,11],[7,11],[8,11],
+  ];
+  circle.forEach(([dx,dy]) => {
+    ctx.fillStyle = pal.main;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // 하이라이트
+  [[2,1],[3,1],[2,2],[3,2],[4,2],[2,3],[3,3]].forEach(([dx,dy]) => {
+    ctx.fillStyle = pal.light;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // 테두리 어둠
+  [[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
+   [3,11],[4,11],[5,11],[6,11],[7,11],[8,11]].forEach(([dx,dy]) => {
+    ctx.fillStyle = pal.dark;
+    ctx.fillRect(bx+dx*P, by+dy*P, P, P);
+  });
+
+  // 숫자
+  const numP = Math.max(1, P-1);
+  const numX = bx + (rank >= 10 ? 1*P : 3*P);
+  const numY = by + 3*P;
+  drawPixelDigit(ctx, numX, numY, rank, numP, pal.dark);
+
+  // 이름 라벨 (배지 오른쪽)
+  const labelX = bx + medalW + 5;
+  const labelY = by + Math.round(medalH/2) + 4;
+  const fontSize = Math.max(8, Math.min(11, Math.floor(laneH * 0.28)));
+  ctx.font = `bold ${fontSize}px monospace`;
+  const nameStr = horseName.substring(0, 10);
+  const tw = ctx.measureText(nameStr).width;
+  ctx.fillStyle = 'rgba(0,0,0,0.82)';
+  ctx.fillRect(labelX-2, labelY-fontSize, tw+6, fontSize+4);
+  ctx.strokeStyle = horseColor;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(labelX-2, labelY-fontSize, tw+6, fontSize+4);
+  ctx.fillStyle = horseColor;
+  ctx.fillText(nameStr, labelX, labelY);
+}
+
+// 결과 팝업용 픽셀 메달 (canvas → dataURL)
+function makePixelMedalDataURL(rank) {
+  const cv = document.createElement('canvas');
+  cv.width = 48; cv.height = 52;
+  const c = cv.getContext('2d');
+
+  const gold   = ['#ffd700','#cc9200','#fff8c0','#e6ac00'];
+  const silver = ['#d8d8d8','#999','#f5f5f5','#bbb'];
+  const bronze = ['#cd7f32','#7a3f10','#f4c08a','#a05a20'];
+  const P2 = 3;
+  const [main, drk, lgt, rib] = rank===1?gold:rank===2?silver:bronze;
+
+  // 리본
+  [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],
+   [2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],
+   [4,2],[5,2],[6,2],[7,2],[8,2]].forEach(([dx,dy])=>{
+    c.fillStyle=rib; c.fillRect(dx*2,dy*2,2,2);
+  });
+
+  // 원
+  const ox=0, oy=8;
+  const circle2=[
+    [3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
+    [1,1],[2,1],[9,1],[10,1],
+    [0,2],[11,2],[0,3],[11,3],[0,4],[11,4],
+    [0,5],[11,5],[0,6],[11,6],[0,7],[11,7],
+    [0,8],[11,8],[0,9],[11,9],
+    [1,10],[10,10],[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],
+  ];
+  circle2.forEach(([dx,dy])=>{
+    c.fillStyle=drk; c.fillRect(ox+dx*P2,oy+dy*P2,P2,P2);
+  });
+  // 채우기
+  for(let row=1;row<=10;row++){
+    const xs = row===1||row===10?[2,3,4,5,6,7,8,9]:
+               row===2||row===9?[1,2,3,4,5,6,7,8,9,10]:
+               [1,2,3,4,5,6,7,8,9,10];
+    xs.forEach(dx=>{
+      c.fillStyle=main; c.fillRect(ox+dx*P2,oy+row*P2,P2,P2);
+    });
+  }
+  // 하이라이트
+  [[2,2],[3,2],[2,3],[3,3],[4,3],[2,4],[3,4]].forEach(([dx,dy])=>{
+    c.fillStyle=lgt; c.fillRect(ox+dx*P2,oy+dy*P2,P2,P2);
+  });
+
+  // 숫자
+  const numP=4;
+  const digits={
+    1:[[2,0],[1,1],[2,1],[2,2],[2,3],[2,4],[1,5],[2,5],[3,5]],
+    2:[[0,0],[1,0],[2,0],[3,0],[3,1],[1,2],[2,2],[3,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5]],
+    3:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[1,2],[2,2],[3,3],[3,4],[0,5],[1,5],[2,5],[3,5]],
+  };
+  const pts=digits[rank]||[];
+  const numX=ox+3*P2, numY=oy+3*P2;
+  pts.forEach(([dx,dy])=>{
+    c.fillStyle=drk; c.fillRect(numX+dx*numP,numY+dy*numP,numP,numP);
+  });
+
+  return cv.toDataURL();
+}
+function renderFrame(ts) {
+  if (raceState !== 'running') return;
+  const dt = Math.min((ts - lastTime) / 1000, 0.05);
+  lastTime = ts;
+
+  // Update
+  raceHorses.forEach(h => updateHorsePhysics(h, dt));
+
+  // Draw
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  drawTrack();
+  raceHorses.forEach(h => {
+    drawHorse(ctx2, Math.round(h.x), Math.round(h.y), h.color, h.frame,
+              h.status === 'fallen', h.status === 'grazing', h.status === 'moonwalk');
+
+    // Boost sparkle effect
+    if (h.status === 'boosting') {
+      ctx2.font = `${10 + Math.floor(Math.random()*4)}px serif`;
+      ctx2.fillText('⚡', Math.round(h.x) - 14, Math.round(h.y) + HORSE_H/2);
+      ctx2.fillText('✨', Math.round(h.x) - 4, Math.round(h.y) + 4);
+    }
+
+    // Name label above horse (with background)
+    const nameStr = h.name.substring(0, 10);
+    ctx2.font = 'bold 9px monospace';
+    const tw = ctx2.measureText(nameStr).width;
+    const nx = Math.round(h.x + HORSE_W/2 - tw/2);
+    const ny = Math.round(h.y) - 6;
+    ctx2.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx2.fillRect(nx - 2, ny - 9, tw + 4, 11);
+    ctx2.fillStyle = h.color;
+    ctx2.fillText(nameStr, nx, ny);
+  });
+
+  // 결승선 통과한 말들의 도트 순위 배지 — 각 말의 레인에 정확히 배치
+  const finishX = canvas.width * FINISH_X_RATIO;
+  const finishedSorted = raceHorses.filter(h => h.finished).sort((a,b) => a.rank - b.rank);
+  finishedSorted.forEach(h => {
+    drawFinishRankBadge(ctx2, finishX, h.laneY, h.laneH, h.rank, h.name, h.color);
+  });
+
+  // Check all finished
+  const allDone = raceHorses.every(h => h.finished);
+  if (allDone) {
+    raceState = 'finished';
+    // 발굽 소리 멈추고 빠밤~ 팡파레 재생
+    playAllFinishFanfare();
+    // ticker 업데이트
+    const ticker = document.getElementById('event-ticker');
+    if (ticker) ticker.innerHTML = `<span class="ticker-msg" style="color:#ffd700">🏆 &nbsp; RACE FINISHED! &nbsp; 🏆</span>`;
+    // 마지막 프레임 정지 렌더
+    ctx2.clearRect(0, 0, canvas.width, canvas.height);
+    drawTrack();
+    raceHorses.forEach(h => drawHorse(ctx2, Math.round(h.x), Math.round(h.y), h.color, h.frame, false, false));
+    // 결승선 우측 배지 최종 렌더 (레인 기반)
+    const finX2 = canvas.width * FINISH_X_RATIO;
+    [...raceHorses].sort((a,b)=>a.rank-b.rank).forEach(h => {
+      drawFinishRankBadge(ctx2, finX2, h.laneY, h.laneH, h.rank, h.name, h.color);
+    });
+    // 팡파레가 끝날 때쯤 결과 팝업
+    setTimeout(showResults, 1600);
+    return;
+  }
+
+  animFrame = requestAnimationFrame(renderFrame);
+}
+
+/* ── EVENT TICKER ── */
+let tickerQueue = [];
+let tickerTimer = null;
+
+function showSubtitle(msg) {
+  tickerQueue.push(msg);
+  if (!tickerTimer) flushTicker();
+}
+
+function flushTicker() {
+  const ticker = document.getElementById('event-ticker');
+  if (!ticker) return;
+
+  if (tickerQueue.length === 0) {
+    // 큐가 비면 기본 문구 복원
+    ticker.innerHTML = `<span class="ticker-msg" style="color:#555">🏇 &nbsp; RACE IN PROGRESS &nbsp; 🏇</span>`;
+    tickerTimer = null;
+    return;
+  }
+
+  // 최대 3개까지 동시 표시
+  const show = tickerQueue.splice(0, 3);
+  ticker.innerHTML = show.map((m, i) =>
+    `${i > 0 ? '<span class="ticker-sep">│</span>' : ''}<span class="ticker-msg">${m}</span>`
+  ).join('');
+
+  tickerTimer = setTimeout(flushTicker, 2200);
+}
+
+/* ── COUNTDOWN ── */
+function doCountdown(n) {
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl = document.getElementById('countdown-num');
+  overlay.classList.add('active');
+
+  if (n > 0) {
+    numEl.textContent = n;
+    numEl.style.animation = 'none';
+    void numEl.offsetWidth;
+    numEl.style.animation = 'pop 0.4s ease';
+    playCountdown(n);
+    setTimeout(() => doCountdown(n - 1), 900);
+  } else {
+    numEl.textContent = T[lang].countGo;
+    numEl.style.animation = 'none';
+    void numEl.offsetWidth;
+    numEl.style.animation = 'pop 0.4s ease';
+    playCountdown(0);
+    setTimeout(() => {
+      overlay.classList.remove('active');
+      raceState = 'running';
+      lastTime = performance.now();
+      startHoofSound();
+      animFrame = requestAnimationFrame(renderFrame);
+    }, 900);
+  }
+}
+
+/* ── RESULTS ── */
+function showResults() {
+  const finished  = [...raceHorses].filter(h => h.finished).sort((a,b) => a.rank - b.rank);
+  const unfinished = [...raceHorses].filter(h => !h.finished).sort((a,b) => b.dist - a.dist);
+  const sorted = [...finished, ...unfinished];
+  unfinished.forEach((h, i) => { h.rank = finished.length + i + 1; });
+
+  const list = document.getElementById('result-list');
+  list.innerHTML = '';
+
+  sorted.forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    const rankCls = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+
+    // 픽셀 메달 이미지 (1~3위)
+    let medalHtml = '';
+    if (i < 3) {
+      const dataUrl = makePixelMedalDataURL(i + 1);
+      medalHtml = `<img src="${dataUrl}" width="36" height="39"
+        style="image-rendering:pixelated;flex-shrink:0;display:block;">`;
+    } else {
+      // 4위 이하: 도트 스타일 숫자 배지
+      medalHtml = `<span style="
+        display:inline-flex;align-items:center;justify-content:center;
+        width:36px;height:36px;background:#1a1a2e;
+        border:2px solid #607d8b;flex-shrink:0;
+        font-family:'Press Start 2P',monospace;font-size:9px;color:#90a4ae;">
+        #${i+1}</span>`;
+    }
+
+    row.innerHTML = `
+      <span class="result-rank ${rankCls}" style="font-size:10px;">#${i+1}</span>
+      <span style="display:inline-block;width:12px;height:28px;
+        background:${h.color};flex-shrink:0;border:2px solid #fff2;align-self:stretch;"></span>
+      <span class="result-name">${escHtml(h.name)}</span>
+      ${medalHtml}
+    `;
+    list.appendChild(row);
+  });
+
+  document.getElementById('result-overlay').classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════
+   SCREEN TRANSITIONS
+═══════════════════════════════════════════════ */
+function selectLang(l) {
+  lang = l;
+  document.getElementById('lang-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  applyLang();
+  if (horses.length === 0) {
+    addHorse(); addHorse(); addHorse(); addHorse();
+  } else {
+    renderHorseList();
+  }
+}
+
+function applyLang() {
+  const ids = ['setup-title','back','add-horse','start-btn','race-title',
+                'to-setup','result-title','again','to-setup2'];
+  const keys = ['setupTitle','back','addHorse','startBtn','raceTitle',
+                 'toSetup','resultTitle','again','toSetup2'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(`txt-${id}`);
+    if (el) el.textContent = T[lang][keys[i]];
+  });
+  document.getElementById('txt-add-horse').textContent = T[lang].addHorse;
+  document.getElementById('txt-start-btn').textContent = T[lang].startBtn;
+  renderHorseList();
+}
+
+function goLang() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('lang-screen').style.display = 'flex';
+}
+
+function backToSetup() {
+  cancelAnimationFrame(animFrame);
+  stopHoofSound();
+  raceState = 'idle';
+  tickerQueue = [];
+  clearTimeout(tickerTimer); tickerTimer = null;
+  document.getElementById('result-overlay').classList.remove('active');
+  document.getElementById('countdown-overlay').classList.remove('active');
+  document.getElementById('race-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  const ticker = document.getElementById('event-ticker');
+  if (ticker) ticker.innerHTML = `<span class="ticker-msg" style="color:#555">🏇 &nbsp; RACE IN PROGRESS &nbsp; 🏇</span>`;
+}
+
+function startRace() {
+  // sync names from inputs
+  document.querySelectorAll('.horse-name-input').forEach((inp, i) => {
+    if (horses[i]) horses[i].name = inp.value || T[lang].horseName(i+1);
+  });
+
+  if (horses.length < 2) {
+    alert(T[lang].minHorses); return;
+  }
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('race-screen').style.display = 'flex';
+  document.getElementById('result-overlay').classList.remove('active');
+  tickerQueue = [];
+  clearTimeout(tickerTimer); tickerTimer = null;
+  const ticker = document.getElementById('event-ticker');
+  if (ticker) ticker.innerHTML = `<span class="ticker-msg" style="color:#555">🏇 &nbsp; RACE IN PROGRESS &nbsp; 🏇</span>`;
+
+  resizeCanvas();
+  initRaceHorses();
+
+  // Draw static frame before countdown
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  drawTrack();
+  raceHorses.forEach(h => drawHorse(ctx2, Math.round(h.x), Math.round(h.y), h.color, 0, false, false));
+
+  raceState = 'countdown';
+  doCountdown(3);
+}
+
+function restartRace() {
+  document.getElementById('result-overlay').classList.remove('active');
+  cancelAnimationFrame(animFrame);
+  stopHoofSound();
+  tickerQueue = [];
+  clearTimeout(tickerTimer); tickerTimer = null;
+  const ticker = document.getElementById('event-ticker');
+  if (ticker) ticker.innerHTML = `<span class="ticker-msg" style="color:#555">🏇 &nbsp; RACE IN PROGRESS &nbsp; 🏇</span>`;
+  resizeCanvas();
+  initRaceHorses();
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  drawTrack();
+  raceHorses.forEach(h => drawHorse(ctx2, Math.round(h.x), Math.round(h.y), h.color, 0, false, false));
+  raceState = 'countdown';
+  doCountdown(3);
+}
+
+/* ── Resize handler ── */
+window.addEventListener('resize', () => {
+  if (raceState === 'running' || raceState === 'finished') {
+    resizeCanvas();
+  }
+});
+
+/* ── Resume AudioContext on first interaction ── */
+document.addEventListener('click', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { once: false });
+</script>
+</body>
+</html>
